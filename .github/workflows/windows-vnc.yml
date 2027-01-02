@@ -268,7 +268,7 @@ jobs:
             $desc = "URL: $tunnelUrl/vnc.html"
             if ($desc.Length -gt 140) { $desc = $desc.Substring(0,140) }
             $sbody = @{ state = "success"; context = "cloud-windows/access"; description = $desc } | ConvertTo-Json -Compress
-            Invoke-RestMethod -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/statuses/$env:GITHUB_SHA" -Method Post -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = "application/vnd.github+json" } -ContentType "application/json" -Body $sbody | Out-Null
+            Invoke-RestMethod -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/statuses/$env:GITHUB_SHA" -TimeoutSec 15 -Method Post -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = "application/vnd.github+json" } -ContentType "application/json" -Body $sbody | Out-Null
             Write-Host "Access status published"
           } catch { Write-Host "Publish status failed: $($_.Exception.Message)" }
           $mins = [int]"${{ inputs.run_minutes }}"
