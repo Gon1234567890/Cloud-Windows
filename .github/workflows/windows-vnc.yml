@@ -36,6 +36,10 @@ on:
           - 1440x900
           - 1366x768
 
+permissions:
+  contents: read
+  statuses: write
+
 jobs:
   desktop:
     runs-on: windows-latest
@@ -259,6 +263,14 @@ jobs:
           Write-Host "  Click Connect and enter your VNC password"
           Write-Host "=================================================="
           Write-Host ""
+          # Publish tunnel URL as a commit status so it is readable via API while running
+          try {
+            $desc = "URL: $tunnelUrl/vnc.html"
+            if ($desc.Length -gt 140) { $desc = $desc.Substring(0,140) }
+            $sbody = @{ state = "success"; context = "cloud-windows/access"; description = $desc } | ConvertTo-Json -Compress
+            Invoke-RestMethod -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/statuses/$env:GITHUB_SHA" -Method Post -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = "application/vnd.github+json" } -ContentType "application/json" -Body $sbody | Out-Null
+            Write-Host "Access status published"
+          } catch { Write-Host "Publish status failed: $($_.Exception.Message)" }
           $mins = [int]"${{ inputs.run_minutes }}"
           Write-Host "Keeping alive for $mins minutes (Cancel anytime in the Actions page)"
           $end = (Get-Date).AddMinutes($mins)
